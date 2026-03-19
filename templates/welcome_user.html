@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to Lost But Found!</title>
+    <style>
+        body { font-family: 'Inter', Arial, sans-serif; background-color: #f4f7fa; margin: 0; padding: 0; }
+        .container { max-width: 600px; margin: 40px auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .header { background-color: #2196F3; color: #ffffff; padding: 30px 20px; text-align: center; }
+        .header h1 { margin: 0; font-size: 24px; font-weight: 600; }
+        .content { padding: 30px; color: #333333; line-height: 1.6; }
+        .btn { display: inline-block; background-color: #2196F3; color: #ffffff; text-decoration: none; padding: 12px 25px; border-radius: 5px; font-weight: bold; margin-top: 20px; text-align: center; }
+        .footer { background-color: #eeeeee; color: #777777; padding: 20px; text-align: center; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Welcome to the Community, {{ user_name }}! 👋</h1>
+        </div>
+        <div class="content">
+            <p>Hi {{ user_name }},</p>
+            <p>Thank you for joining the **Lost But Found** platform!</p>
+            <p>We are a community dedicated to helping people reunite with their lost belongings. Whether you've lost something precious or found an item that someone else is missing, you're in the right place.</p>
+            
+            <p>Ready to explore?</p>
+            <a href="{{ dashboard_link | default('https://yourlostandfoundapp.com/dashboard') }}" class="btn">Go to Dashboard</a>
+        </div>
+        <div class="footer">
+            &copy; 2026 Lost But Found App. All rights reserved.
+        </div>
+    </div>
+</body>
+</html>

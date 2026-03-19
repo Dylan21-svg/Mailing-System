@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ subject | default("Update regarding your lost item!") }}</title>
+    <style>
+        body { font-family: 'Helvetica Neue', Arial, sans-serif; background-color: #f4f7fa; margin: 0; padding: 0; }
+        .container { max-width: 600px; margin: 40px auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .header { background-color: #4CAF50; color: #ffffff; padding: 30px 20px; text-align: center; }
+        .header h1 { margin: 0; font-size: 24px; font-weight: 600; }
+        .content { padding: 30px; color: #333333; line-height: 1.6; }
+        .highlight { background-color: #f9f9f9; border-left: 4px solid #4CAF50; padding: 15px; margin: 20px 0; border-radius: 4px; }
+        .btn { display: inline-block; background-color: #4CAF50; color: #ffffff; text-decoration: none; padding: 12px 25px; border-radius: 5px; font-weight: bold; margin-top: 20px; text-align: center; }
+        .footer { background-color: #eeeeee; color: #777777; padding: 20px; text-align: center; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Great News, {{ user_name }}! 🎉</h1>
+        </div>
+        <div class="content">
+            <p>Hello {{ user_name }},</p>
+            <p>Someone has found an item matching the description of what you reported lost on our platform.</p>
+            
+            <div class="highlight">
+                <strong>Item Found:</strong> {{ item_name }} <br>
+                <strong>Location:</strong> {{ location }}
+            </div>
+
+            <p>Please log in to your account and review the found item details to confirm if it belongs to you and arrange for its return.</p>
+            
+            <a href="{{ claim_link | default('https://yourlostandfoundapp.com/dashboard') }}" class="btn">View Found Item</a>
+        </div>
+        <div class="footer">
+            &copy; 2026 Lost But Found App. All rights reserved.<br>
+            If you didn't report this, you can safely ignore this email.
+        </div>
+    </div>
+</body>
+</html>

@@ -1,86 +1,91 @@
-# 📧 Flask Email API
+# 🏢 Enterprise Email API (Lost But Found)
 
-A simple, lightweight Flask API to send emails using SMTP (optimized for Gmail).
+A production-grade, asynchronous email service built specifically for the "Lost But Found" application. Designed to handle millions of requests simultaneously using **Celery**, **Redis**, and **Docker**.
 
-## 🚀 Features
+## 🚀 Key Upgrades for Production
+- **🔐 API Key Protection**: Endpoints are secured to prevent unauthorized spamming.
+- **⚡ Asynchronous Sending (Celery Worker):** The API returns immediately while a background worker connects to the SMTP server. The server won't freeze, even if 10,000 lost items are reported at once.
+- **🎨 HTML Templating (Jinja2):** Pass dynamic variables (like `user_name` or `item_name`) right into beautiful, pre-built email templates.
+- **🐳 Dockerized Orchestration:** The Web API, Redis Queue, and Celery Worker are perfectly synced via Docker Compose.
 
-- **POST `/send-email`**: Send plain text or HTML emails.
-- **GET `/health`**: Check API status and verify if configuration is loaded.
-- **Environment Driven**: Secure configuration using `.env` files.
-- **Postman Compatible**: Ready-to-use with your favorite API client.
+---
 
-## 🛠️ Setup Instructions
+## 🛠️ Step 1: Environment Setup
 
-### 1. Prerequisites
-
-- Python 3.8+
-- A Gmail account (or any SMTP provider)
-
-### 2. Installation
-
-Clone the project and set up a virtual environment:
-
-```bash
-# Create virtual environment
-python -m venv venv
-
-# Activate virtual environment (Windows)
-.\venv\Scripts\activate
-
-# Install dependencies
-pip install -r requirements.txt
-```
-
-### 3. Configuration
-
-Create a `.env` file in the root directory (refer to `.env.example`):
+Create an `.env` file in the root directory (copy `.env.example`):
 
 ```env
-MAIL_SERVER=smtp.gmail.com
+# Transactional Email Provider (e.g., SendGrid, AWS SES)
+MAIL_SERVER=smtp.sendgrid.net
 MAIL_PORT=587
 MAIL_USE_TLS=true
-MAIL_USERNAME=your-email@gmail.com
-MAIL_PASSWORD=your-google-app-password
-MAIL_DEFAULT_SENDER=your-email@gmail.com
+MAIL_USERNAME=apikey
+MAIL_PASSWORD=your_secure_provider_password
+MAIL_DEFAULT_SENDER=noreply@yourlostandfoundapp.com
+
+# Critical: Security Key to prevent unauthorized access
+API_KEY=your-super-secret-production-key-12345
 ```
 
-> **Note for Gmail users:** You must use an **App Password**. Regular passwords will be blocked by Google. [Generate one here](https://myaccount.google.com/apppasswords).
+---
 
-### 4. Running the API
+## 🐳 Step 2: Running in Production (Docker)
 
+To run this at massive scale, do **not** use the default Python command. You need Docker Desktop installed on your machine or server.
+
+Open your terminal in this directory and execute:
 ```bash
-python app.py
+docker-compose up --build -d
 ```
+*This command starts:*
+1. **Redis Server**: Acts as the message broker holding emails in a queue.
+2. **Flask API (Gunicorn)**: The web server listening dynamically on port `5000`.
+3. **Celery Worker**: Constantly pulling emails from Redis and actually dispatching them to SMTP.
 
-The server will start at `http://127.0.0.1:5000`.
+---
 
-## 📬 API Usage
+## 📬 Step 3: Architecture Usage
 
-### Send Email
+### Secure Endpoint
+**POST** `http://localhost:5000/send-email`
 
-**Endpoint:** `POST /send-email`  
-**Content-Type:** `application/json`
+**Required Header:**
+`x-api-key: your-super-secret-production-key-12345`
 
-**Request Body:**
+### Payload Examples
 
+**Example A: Using a pre-built Template (e.g. `item_found.html`)**
 ```json
 {
-  "to": "recipient@example.com",
-  "subject": "Hello from Flask!",
-  "content": "This is the body of the email.",
-  "html": "<h1>Hello!</h1><p>This is an HTML email.</p>"
+  "to": "owner@example.com",
+  "template": "item_found",
+  "data": {
+    "user_name": "Goddy",
+    "item_name": "Leather Wallet",
+    "location": "Central Park",
+    "claim_link": "https://myapp.com/claim/9876"
+  }
 }
 ```
 
-### Health Check
+**Example B: Simple Raw Message Payload**
+```json
+{
+  "to": ["user1@example.com", "user2@example.com"],
+  "subject": "Platform Maintenance",
+  "content": "The Lost and Found app will be down for 10 minutes tonight."
+}
+```
 
-**Endpoint:** `GET /health`  
-Returns the status of the API and confirms if credentials are loaded.
+### Response (202 Accepted)
+Because the request is handled in the background, you'll instantly get:
+```json
+{
+  "status": "queued",
+  "message": "Email has been added to the background queue.",
+  "task_id": "cdefab12-3456-7890-abcd-ef1234567890"
+}
+```
 
-## 🧪 Testing with Postman
-
-1. Set method to `POST`.
-2. Enter URL: `http://127.0.0.1:5000/send-email`.
-3. Go to **Body** > **raw** > **JSON**.
-4. Paste the JSON request body above.
-5. Click **Send**.
+## 🎨 Modifying Templates
+All beautiful HTML designs live inside the `/templates` folder. You can create as many as you want (e.g., `welcome_user.html`, `password_reset.html`) and refer to them via the `"template"` parameter in your JSON.

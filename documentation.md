@@ -97,4 +97,4 @@ Multiple recipients can be provided as an array:
 
 Plain text (content / body) is required. HTML (html) is optional.
 
-If both to and recipients are provided, to takes precedence.
+If both to and recipients are provided, to takes precedence. 
